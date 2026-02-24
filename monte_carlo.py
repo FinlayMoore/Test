@@ -70,9 +70,14 @@ def run_simulation(
     return paths
 
 
-def print_summary(S0: float, paths: np.ndarray):
+def print_summary(S0: float, paths: np.ndarray, risk_free_rate: float = 0.05):
     """Print key statistics for the final simulated prices."""
     final_prices = paths[-1]
+    daily_returns = np.diff(paths, axis=0) / paths[:-1]
+    mean_daily_return = np.mean(daily_returns)
+    std_daily_return = np.std(daily_returns)
+    sharpe = (mean_daily_return * 252 - risk_free_rate) / (std_daily_return * np.sqrt(252))
+
     print(f"\n--- Simulation Results ({paths.shape[1]:,} paths, {paths.shape[0]-1} days) ---")
     print(f"  Starting price:   ${S0:.2f}")
     print(f"  Mean outcome:     ${np.mean(final_prices):.2f}")
@@ -82,6 +87,7 @@ def print_summary(S0: float, paths: np.ndarray):
         print(f"{label:22} ${np.percentile(final_prices, p):.2f}")
     prob_gain = np.mean(final_prices > S0) * 100
     print(f"\n  Probability of gain: {prob_gain:.1f}%")
+    print(f"  Sharpe ratio:        {sharpe:.2f}  (risk-free rate: {risk_free_rate:.0%}")
 
 
 def plot_results(S0: float, paths: np.ndarray, ticker: str, forecast_days: int):
